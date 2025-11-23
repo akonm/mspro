@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>生成游戏占位图</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #1a1a2e;
+            color: #fff;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: #6366f1;
+        }
+        .game-list {
+            display: grid;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .game-item {
+            background: #2d3748;
+            padding: 15px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        canvas {
+            border: 2px solid #6366f1;
+            border-radius: 4px;
+        }
+        button {
+            background: #6366f1;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        button:hover {
+            background: #4f46e5;
+        }
+        .info {
+            flex: 1;
+        }
+        .status {
+            color: #22c55e;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 游戏占位图生成器</h1>
+        <p>点击下方按钮为每个游戏生成占位图片</p>
+        
+        <div class="game-list" id="gameList"></div>
+        
+        <div style="margin-top: 30px; text-align: center;">
+            <button onclick="downloadAll()" style="padding: 12px 24px; font-size: 16px;">
+                📥 下载所有图片
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const games = [
+            { name: 'DOORS', filename: 'doors.jpg', color: '#6366f1' },
+            { name: 'Dead Rails', filename: 'dead-rails.jpg', color: '#22c55e' },
+            { name: 'Forsaken', filename: 'forsaken.jpg', color: '#f59e0b' },
+            { name: 'Fisch', filename: 'fisch.jpg', color: '#3b82f6' },
+            { name: '99 Nights', filename: '99-nights.jpg', color: '#8b5cf6' },
+            { name: 'Grow A Garden', filename: 'grow-a-garden.jpg', color: '#10b981' },
+            { name: 'Bubble Gum', filename: 'bubble-gum.jpg', color: '#f59e0b' },
+            { name: 'Pressure', filename: 'pressure.jpg', color: '#ef4444' },
+            { name: '3008', filename: '3008.jpg', color: '#6b7280' },
+            { name: 'Rooms & Doors', filename: 'rooms-doors.jpg', color: '#f97316' },
+            { name: 'Build A Boat', filename: 'build-a-boat.jpg', color: '#06b6d4' },
+            { name: 'Grace', filename: 'grace.jpg', color: '#ec4899' },
+            { name: 'Murder Mystery 2', filename: 'murder-mystery-2.jpg', color: '#dc2626' },
+            { name: 'Word Bomb', filename: 'word-bomb.jpg', color: '#eab308' },
+            { name: 'Notoriety', filename: 'notoriety.jpg', color: '#64748b' }
+        ];
+
+        function createPlaceholder(game) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 300;
+            canvas.height = 180;
+            const ctx = canvas.getContext('2d');
+
+            // 背景渐变
+            const gradient = ctx.createLinearGradient(0, 0, 300, 180);
+            gradient.addColorStop(0, '#1a1a2e');
+            gradient.addColorStop(1, '#2d3748');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, 300, 180);
+
+            // 装饰性网格
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+            ctx.lineWidth = 1;
+            for (let i = 0; i < 300; i += 30) {
+                ctx.beginPath();
+                ctx.moveTo(i, 0);
+                ctx.lineTo(i, 180);
+                ctx.stroke();
+            }
+            for (let i = 0; i < 180; i += 30) {
+                ctx.beginPath();
+                ctx.moveTo(0, i);
+                ctx.lineTo(300, i);
+                ctx.stroke();
+            }
+
+            // 游戏图标（圆形）
+            ctx.beginPath();
+            ctx.arc(150, 70, 30, 0, Math.PI * 2);
+            ctx.fillStyle = game.color;
+            ctx.fill();
+
+            // 游戏名称
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 24px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(game.name, 150, 130);
+
+            // 副标题
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+            ctx.font = '14px Arial';
+            ctx.fillText('ROBLOX GAME', 150, 155);
+
+            return canvas;
+        }
+
+        function downloadImage(canvas, filename) {
+            canvas.toBlob(function(blob) {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                a.click();
+                URL.revokeObjectURL(url);
+            }, 'image/jpeg', 0.9);
+        }
+
+        function renderGames() {
+            const gameList = document.getElementById('gameList');
+            
+            games.forEach(game => {
+                const item = document.createElement('div');
+                item.className = 'game-item';
+                
+                const canvas = createPlaceholder(game);
+                canvas.style.width = '150px';
+                canvas.style.height = '90px';
+                
+                const info = document.createElement('div');
+                info.className = 'info';
+                info.innerHTML = `
+                    <strong>${game.name}</strong><br>
+                    <small style="color: #9ca3af;">${game.filename}</small>
+                    <div class="status" id="status-${game.filename}"></div>
+                `;
+                
+                const btn = document.createElement('button');
+                btn.textContent = '下载';
+                btn.onclick = () => {
+                    downloadImage(canvas, game.filename);
+                    document.getElementById(`status-${game.filename}`).textContent = '✓ 已下载';
+                };
+                
+                item.appendChild(canvas);
+                item.appendChild(info);
+                item.appendChild(btn);
+                gameList.appendChild(item);
+            });
+        }
+
+        function downloadAll() {
+            games.forEach((game, index) => {
+                setTimeout(() => {
+                    const canvas = createPlaceholder(game);
+                    downloadImage(canvas, game.filename);
+                    document.getElementById(`status-${game.filename}`).textContent = '✓ 已下载';
+                }, index * 500); // 每个图片间隔500ms下载
+            });
+        }
+
+        renderGames();
+    </script>
+</body>
+</html>

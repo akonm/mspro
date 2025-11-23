@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>开发文档 - mspaint</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="styles.css?v=2.1">
+    <style>
+        .docs-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 8rem 2rem 4rem;
+            display: flex;
+            gap: 3rem;
+            position: relative;
+        }
+        .docs-main {
+            flex: 1;
+            min-width: 0;
+        }
+        .docs-sidebar {
+            width: 250px;
+            position: sticky;
+            top: 100px;
+            height: fit-content;
+            background: var(--secondary-bg);
+            border-radius: 15px;
+            padding: 1.5rem;
+            border: 1px solid rgba(99, 102, 241, 0.1);
+        }
+        .docs-sidebar h3 {
+            font-size: 1rem;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid rgba(99, 102, 241, 0.2);
+        }
+        .docs-nav {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .docs-nav li {
+            margin-bottom: 0.5rem;
+        }
+        .docs-nav a {
+            display: block;
+            color: var(--text-secondary);
+            text-decoration: none;
+            padding: 0.5rem 0.75rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+        .docs-nav a:hover,
+        .docs-nav a.active {
+            color: var(--accent-color);
+            background: rgba(99, 102, 241, 0.1);
+        }
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--accent-color) 0%, #8b5cf6 100%);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(99, 102, 241, 0.4);
+            transition: all 0.3s ease;
+            opacity: 0;
+            visibility: hidden;
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .back-to-top.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        .back-to-top:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 30px rgba(99, 102, 241, 0.6);
+        }
+        .docs-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+        .docs-header h1 {
+            font-size: 3rem;
+            color: var(--accent-color);
+            margin-bottom: 1rem;
+        }
+        .docs-section {
+            background: var(--secondary-bg);
+            border-radius: 15px;
+            padding: 3rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(99, 102, 241, 0.1);
+        }
+        .docs-section h2 {
+            color: var(--accent-color);
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid rgba(99, 102, 241, 0.2);
+        }
+        .docs-section h3 {
+            color: var(--text-primary);
+            font-size: 1.5rem;
+            margin: 2rem 0 1rem;
+        }
+        .docs-section p, .docs-section li {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            margin-bottom: 1rem;
+        }
+        .code-block {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            overflow-x: auto;
+        }
+        .code-block code {
+            color: #a5b4fc;
+            font-family: 'Courier New', monospace;
+        }
+        .info-box {
+            background: rgba(99, 102, 241, 0.1);
+            border-left: 4px solid var(--accent-color);
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 5px;
+        }
+        .info-box p {
+            margin: 0.5rem 0;
+        }
+        .copy-code-btn {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background: rgba(99, 102, 241, 0.2);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 6px;
+            padding: 0.4rem 0.8rem;
+            color: var(--accent-color);
+            cursor: pointer;
+            font-size: 0.75rem;
+            transition: all 0.3s ease;
+            opacity: 0;
+        }
+        .code-block:hover .copy-code-btn {
+            opacity: 1;
+        }
+        .copy-code-btn:hover {
+            background: var(--accent-color);
+            color: white;
+        }
+        .code-block {
+            position: relative;
+        }
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+        .feature-card {
+            background: rgba(99, 102, 241, 0.05);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 10px;
+            padding: 1.5rem;
+        }
+        .feature-card h4 {
+            color: var(--accent-color);
+            margin-bottom: 0.5rem;
+        }
+        @media (max-width: 1024px) {
+            .docs-sidebar {
+                display: none;
+            }
+            .docs-container {
+                padding: 6rem 1.5rem 3rem;
+            }
+        }
+        @media (max-width: 768px) {
+            .docs-header h1 {
+                font-size: 2rem;
+            }
+            .docs-section {
+                padding: 2rem 1.5rem;
+            }
+            .docs-section h2 {
+                font-size: 1.5rem;
+            }
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+            .back-to-top {
+                bottom: 20px;
+                right: 20px;
+                width: 45px;
+                height: 45px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-left">
+                <a href="index.html" class="logo">mspaint</a>
+            </div>
+            <div class="nav-right">
+                <a href="index.html" class="nav-link">首页</a>
+                <a href="docs.html" class="nav-link active">文档</a>
+                <a href="admin.html" class="nav-link">管理后台</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="docs-container">
+        <!-- 侧边导航 -->
+        <aside class="docs-sidebar">
+            <h3>📑 目录</h3>
+            <ul class="docs-nav">
+                <li><a href="#admin" onclick="setActiveNav(this)">🔐 管理后台配置</a></li>
+                <li><a href="#recaptcha" onclick="setActiveNav(this)">🛡️ reCAPTCHA</a></li>
+                <li><a href="#firebase" onclick="setActiveNav(this)">🔥 Firebase 配置</a></li>
+                <li><a href="#github" onclick="setActiveNav(this)">🐙 GitHub 登录</a></li>
+                <li><a href="#deployment" onclick="setActiveNav(this)">🚀 部署指南</a></li>
+                <li><a href="#troubleshooting" onclick="setActiveNav(this)">🔧 故障排除</a></li>
+            </ul>
+        </aside>
+
+        <div class="docs-main">
+            <div class="docs-header">
+                <h1 id="top">📚 开发文档</h1>
+                <p>完整的配置指南、使用说明和最佳实践</p>
+            </div>
+
+        <!-- 管理后台 -->
+        <div class="docs-section" id="admin">
+            <h2>🔐 管理后台配置</h2>
+            <h3>功能概览</h3>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h4>📊 数据统计</h4>
+                    <p>实时查看用户数、脚本数、下载量</p>
+                </div>
+                <div class="feature-card">
+                    <h4>👥 用户管理</h4>
+                    <p>管理用户信息和权限</p>
+                </div>
+                <div class="feature-card">
+                    <h4>📜 脚本管理</h4>
+                    <p>上传、更新、删除脚本</p>
+                </div>
+                <div class="feature-card">
+                    <h4>📢 公告管理</h4>
+                    <p>发布和管理网站公告</p>
+                </div>
+            </div>
+
+            <h3>配置步骤</h3>
+            <p><strong>1. 启用 Firestore</strong></p>
+            <div class="code-block">
+                <button class="copy-code-btn" onclick="copyCode(this)">复制</button>
+                <code>https://console.firebase.google.com/project/akinktogo/firestore</code>
+            </div>
+            
+            <p><strong>2. 设置管理员</strong></p>
+            <p>编辑 admin.js 第 17 行：</p>
+            <div class="code-block">
+                <button class="copy-code-btn" onclick="copyCode(this)">复制</button>
+                <code>const ADMIN_EMAILS = ['your-email@example.com'];</code>
+            </div>
+
+            <p><strong>3. 访问后台</strong></p>
+            <div class="code-block">
+                <button class="copy-code-btn" onclick="copyCode(this)">复制</button>
+                <code>http://localhost:8000/admin.html</code>
+            </div>
+        </div>
+
+        <!-- reCAPTCHA -->
+        <div class="docs-section" id="recaptcha">
+            <h2>🛡️ reCAPTCHA Enterprise</h2>
+            <h3>功能说明</h3>
+            <p>reCAPTCHA Enterprise 提供企业级机器人防护，防止：</p>
+            <ul>
+                <li>暴力破解攻击</li>
+                <li>批量注册机器人</li>
+                <li>自动化脚本攻击</li>
+            </ul>
+
+            <h3>配置步骤</h3>
+            <p><strong>1. 启用 API</strong></p>
+            <div class="code-block">
+                <button class="copy-code-btn" onclick="copyCode(this)">复制</button>
+                <code>https://console.cloud.google.com/apis/library/recaptchaenterprise.googleapis.com?project=akinktogo</code>
+            </div>
+
+            <p><strong>2. 部署 Functions</strong></p>
+            <div class="code-block">
+                <button class="copy-code-btn" onclick="copyCode(this)">复制</button>
+                <code>cd functions
+npm install
+firebase deploy --only functions</code>
+            </div>
+
+            <p><strong>3. 密钥配置</strong></p>
+            <div class="info-box">
+                <p>站点密钥: 6LcIWg0sAAAAAOXwIWOL2G1zuVUOawv8BXRuU95M</p>
+                <p>项目 ID: akinktogo</p>
+            </div>
+        </div>
+
+        <!-- Firebase -->
+        <div class="docs-section" id="firebase">
+            <h2>🔥 Firebase 配置</h2>
+            <h3>使用的服务</h3>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h4>🔐 Authentication</h4>
+                    <p>邮箱密码、Google、GitHub 登录</p>
+                </div>
+                <div class="feature-card">
+                    <h4>📊 Firestore</h4>
+                    <p>NoSQL 云数据库</p>
+                </div>
+                <div class="feature-card">
+                    <h4>⚡ Functions</h4>
+                    <p>无服务器后端函数</p>
+                </div>
+            </div>
+
+            <h3>项目配置</h3>
+            <div class="code-block">
+                <code>projectId: "akinktogo"
+authDomain: "akinktogo.firebaseapp.com"</code>
+            </div>
+        </div>
+
+        <!-- GitHub 登录 -->
+        <div class="docs-section" id="github">
+            <h2>🐙 GitHub 登录配置</h2>
+            <h3>创建 OAuth App</h3>
+            <p><strong>1. 访问 GitHub 设置</strong></p>
+            <div class="code-block">
+                <button class="copy-code-btn" onclick="copyCode(this)">复制</button>
+                <code>https://github.com/settings/developers</code>
+            </div>
+
+            <p><strong>2. 创建应用</strong></p>
+            <ul>
+                <li>Application name: mspaint</li>
+                <li>Homepage URL: https://yourdomain.com</li>
+                <li>Callback URL: https://akinktogo.firebaseapp.com/__/auth/handler</li>
+            </ul>
+
+            <p><strong>3. 配置 Firebase</strong></p>
+            <p>将 Client ID 和 Secret 添加到 Firebase Console</p>
+        </div>
+
+        <!-- 部署 -->
+        <div class="docs-section" id="deployment">
+            <h2>🚀 部署指南</h2>
+            <h3>本地开发</h3>
+            <div class="code-block">
+                <button class="copy-code-btn" onclick="copyCode(this)">复制</button>
+                <code>python -m http.server 8000</code>
+            </div>
+
+            <h3>部署到 Firebase</h3>
+            <div class="code-block">
+                <button class="copy-code-btn" onclick="copyCode(this)">复制</button>
+                <code>firebase init hosting
+firebase deploy --only hosting</code>
+            </div>
+        </div>
+
+        <!-- 故障排除 -->
+        <div class="docs-section" id="troubleshooting">
+            <h2>🔧 故障排除</h2>
+            <h3>常见问题</h3>
+            <p><strong>Q: 无法登录管理后台？</strong></p>
+            <p>A: 确保邮箱在管理员列表中，并已在主页注册</p>
+
+            <p><strong>Q: reCAPTCHA 未加载？</strong></p>
+            <p>A: 检查网络连接和站点密钥配置</p>
+
+            <p><strong>Q: Functions 部署失败？</strong></p>
+            <p>A: 确认已安装依赖并选择正确的项目</p>
+        </div>
+        </div>
+    </div>
+
+    <!-- 返回顶部按钮 -->
+    <button class="back-to-top" id="backToTop" onclick="scrollToTop()">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18 15L12 9L6 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+    </button>
+
+    <footer class="footer">
+        <p>&copy; 2024 mspaint. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // 处理锚点跳转
+        window.addEventListener('load', () => {
+            const hash = window.location.hash;
+            if (hash) {
+                const element = document.querySelector(hash);
+                if (element) {
+                    setTimeout(() => {
+                        element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }, 100);
+                }
+            }
+        });
+
+        // 返回顶部按钮显示/隐藏
+        const backToTopBtn = document.getElementById('backToTop');
+        window.addEventListener('scroll', () => {
+            if (window.pageYOffset > 300) {
+                backToTopBtn.classList.add('show');
+            } else {
+                backToTopBtn.classList.remove('show');
+            }
+        });
+
+        // 返回顶部功能
+        function scrollToTop() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+
+        // 复制代码功能
+        function copyCode(button) {
+            const codeBlock = button.nextElementSibling;
+            const code = codeBlock.textContent;
+            
+            navigator.clipboard.writeText(code).then(() => {
+                const originalText = button.textContent;
+                button.textContent = '已复制!';
+                button.style.background = 'var(--accent-color)';
+                button.style.color = 'white';
+                
+                setTimeout(() => {
+                    button.textContent = originalText;
+                    button.style.background = '';
+                    button.style.color = '';
+                }, 2000);
+            }).catch(err => {
+                console.error('复制失败:', err);
+                alert('复制失败，请手动复制');
+            });
+        }
+
+        // 设置活动导航项
+        function setActiveNav(link) {
+            document.querySelectorAll('.docs-nav a').forEach(a => a.classList.remove('active'));
+            link.classList.add('active');
+        }
+
+        // 监听滚动，自动高亮当前章节
+        const sections = document.querySelectorAll('.docs-section');
+        const navLinks = document.querySelectorAll('.docs-nav a');
+        
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (pageYOffset >= sectionTop - 150) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === '#' + current) {
+                    link.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
